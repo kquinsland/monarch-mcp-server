@@ -6,7 +6,29 @@ configuration and authentication.
 
 ## Publish a release
 
-Manually publish a GitHub release whose tag includes the Dockerfile and workflow.
+Before enabling [Release Please](https://github.com/googleapis/release-please-action),
+add an Actions secret named `RELEASE_PLEASE_TOKEN`. Use a fine-grained personal
+access token limited to this repository with read and write access to Contents,
+Issues and Pull requests. The separate token lets GitHub run CI on release PRs
+and start container publishing when Release Please publishes a release.
+
+On pushes to `main`, Release Please uses Conventional Commits to open or update
+a release PR. Use `fix:` for patches and `feat:` for features in the commits
+that land on `main`. Before 1.0, breaking changes such as `feat!:` bump the minor
+version. The first release starts from the manifest's `0.1.0` and considers
+commits after the container publishing workflow landed (the bootstrap SHA).
+
+Review the changelog, version in `pyproject.toml`, package `__version__`,
+manifest and `uv.lock` before merging. The lockfile selector uses `name.value`
+because the pinned TOML updater wraps each string with its source location.
+Check that only the local package version changes in the lockfile.
+
+Merge the release PR when ready to publish. Release Please creates a
+`vX.Y.Z` tag and a GitHub release. This does not publish to PyPI.
+You can also publish a GitHub release manually.
+
+## Container images
+
 `.github/workflows/ci_build-push-container.yaml` builds a multi-platform image
 for Linux AMD64 and ARM64 and pushes it to `ghcr.io/<owner>/<repository>` for
 the repository running the workflow.
