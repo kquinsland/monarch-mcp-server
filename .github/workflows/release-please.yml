@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       # A separate token lets release PRs trigger CI and releases trigger GHCR builds.
