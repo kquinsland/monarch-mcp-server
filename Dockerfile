@@ -1,5 +1,16 @@
 # Keep the uv version aligned with .github/workflows/ci.yml.
-FROM ghcr.io/astral-sh/uv:0.12.10-python3.12-trixie-slim
+FROM ghcr.io/astral-sh/uv:0.12.10-python3.12-trixie-slim@sha256:4bf11151c225e2a4d60e2a576b67d925660055199389d9a64fbdc02b6f3d43d5 AS base
+
+# Build the local wheel offline with hash-checked tools kept out of the runtime.
+FROM base AS builder
+WORKDIR /build
+COPY requirements-build.txt ./
+RUN uv venv && uv pip install --require-hashes --only-binary :all: -r requirements-build.txt
+COPY pyproject.toml README.md LICENSE ./
+COPY src/ ./src/
+RUN uv build --wheel --offline --no-build-isolation --python .venv/bin/python
+
+FROM base
 
 # Read only by default: the HTTP transport does not authenticate callers, so
 # anything that reaches the port could otherwise call monarch_logout or
@@ -17,11 +28,10 @@ WORKDIR /app
 
 # Install locked runtime dependencies separately so source changes reuse this layer.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --no-install-project --no-build
 
-COPY README.md LICENSE ./
-COPY src/ ./src/
-RUN uv sync --locked --no-dev --no-editable
+RUN --mount=from=builder,source=/build/dist,target=/dist \
+    uv pip install --offline --no-deps /dist/*.whl
 
 COPY login_setup.py ./
 

@@ -74,6 +74,8 @@ Thumbs.db
 *.pickle
 *.session
 *.json
+!/release-please-config.json
+!/.release-please-manifest.json
 .env*
 !.env.example
 auth_tokens/
