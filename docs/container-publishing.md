@@ -43,6 +43,26 @@ For both releases and manual builds, the selected commit must be in the default
 branch's history. A branch or tag pointing to an unmerged commit fails the
 publishing check.
 
+## Update build inputs
+
+Keep the uv base image tag aligned with CI and update its multi-platform
+index digest together with the tag. Check that the index includes both
+Linux AMD64 and ARM64. Use the index digest for binfmt and BuildKit as well.
+For Buildx, update the version and SHA-256 of the Linux AMD64 release binary
+together. The plugin runs on the runner even when building the ARM64 image.
+
+The builder installs the tools in `[build-system].requires` from a separate
+hash-checked lockfile before building the project wheel offline. To refresh
+these tools, check the package names against `pyproject.toml` and run
+
+```bash
+printf 'setuptools\nwheel\n' | uv pip compile - --python-version 3.12 \
+  --generate-hashes --only-binary :all: --no-header -o requirements-build.txt --upgrade
+```
+
+Review the changed versions and hashes, then rebuild the image. Runtime
+dependencies must have wheels for both target platforms.
+
 ## Build manually
 
 Open **Actions → Build and Push Container → Run workflow** and select a branch.

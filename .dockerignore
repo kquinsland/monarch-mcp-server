@@ -2,6 +2,7 @@
 *
 !Dockerfile
 !uv.lock
+!requirements-build.txt
 !pyproject.toml
 !README.md
 !LICENSE
